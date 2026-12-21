@@ -108,7 +108,16 @@ app.use(express.urlencoded({
   extended: true
 }))
 app.use(express.json())
-app.use(express.static('public'))
+import path from 'path'
+import { fileURLToPath } from 'url'
+const __filename = fileURLToPath(import.meta.url)
+const __dirname = path.dirname(__filename)
+
+app.use(express.static(path.join(__dirname, 'public')))
+
+app.get('/', function (req, res) {
+  res.sendFile(path.join(__dirname, 'public', 'app.html'))
+})
 
 app.post('/get_logs', async function (req, res, next) {
   let last_line = 'nothinghere'
@@ -813,8 +822,8 @@ async function list_all_websites () {
   console.log('[Listing] Available websites\n' + temp_arr.join('\n'))
 }
 
-let server_host = 'localhost'
-const server_port = process.env.PORT || 9005
+let server_host = '0.0.0.0'
+const server_port = Number(process.env.PORT) || 3000
 
 if (argv.grid !== '') {
   helper.grid_url = argv.grid
